@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Écully Pressing
 
-## Getting Started
+Site du pressing Écully Pressing, 16 rue Auguste Tramier, Écully : accueil, tarifs avec estimateur, réservation d'un créneau de dépôt en ligne et carte d'accès. Pensé d'abord pour le mobile, installable comme application (PWA).
 
-First, run the development server:
+## Stack
+
+- [Next.js 15](https://nextjs.org) (App Router, TypeScript, React 19)
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Supabase](https://supabase.com) pour les réservations (appelé uniquement côté serveur)
+- [MapLibre GL](https://maplibre.org) et les tuiles OpenFreeMap pour la carte
+
+## Commandes
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install     # installe les dépendances et copie le worker de la carte dans public/
+npm run dev     # serveur de développement sur http://localhost:3000
+npm test        # tests unitaires (réservation, tarifs, validation, recherche, mode démo)
+npm run build   # build de production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variables d'environnement
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copiez `.env.example` en `.env.local` et remplissez :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Rôle |
+| --- | --- |
+| `SUPABASE_URL` | URL du projet Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clé `service_role`, lue seulement par les routes serveur. Ne jamais l'exposer côté client ni la committer. |
 
-## Learn More
+Sans ces variables :
 
-To learn more about Next.js, take a look at the following resources:
+- en développement, la réservation passe en **mode démo** : créneaux gardés en mémoire, numéros `DEMO-0001`, `DEMO-0002`… ;
+- en production, l'API répond 503 et la page `/reserver` invite à appeler le pressing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Base de données
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le schéma (table des réservations et fonction `creer_reservation`) est dans `supabase/migrations/001_reservations.sql`.

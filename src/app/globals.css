@@ -1,26 +1,310 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-sora), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* static : les couleurs restent disponibles en var() dans les classes ci-dessous */
+@theme static {
+  --color-ink: #1e1a24;
+  --color-muted: #4a4552;
+  --color-gray: #6b6577;
+  --color-lavande: #b7aec3;
+  --color-soft: #f8f8fd;
+  --color-line: #e4e5e9;
+}
+
+@layer base {
+  html {
+    /* les ancres ne passent pas sous le header collant */
+    scroll-padding-top: 80px;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Téléphone : sensation d'app (en-tête de 56px, barre d'onglets, retour au toucher). */
+  @media (max-width: 767.98px) {
+    html {
+      scroll-padding-top: 72px;
+    }
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .barre-onglets {
+      user-select: none;
+      -webkit-user-select: none;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  .section {
+    padding-block: 64px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 5px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: #fff;
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 18px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--color-muted);
+  }
+  .badge::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--color-lavande);
+  }
+
+  .h1 {
+    font-family: var(--font-sora), system-ui, sans-serif;
+    font-size: 40px;
+    line-height: 42px;
+    font-weight: 700;
+    letter-spacing: -1.4px;
+    color: #000;
+  }
+  .h2 {
+    font-family: var(--font-sora), system-ui, sans-serif;
+    font-size: 30px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: #000;
+  }
+  .h3 {
+    font-family: var(--font-sora), system-ui, sans-serif;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    color: #000;
+  }
+  .body-text {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--color-muted);
+  }
+
+  /* Bouton principal : pilule noire + rond lavande avec flèche (<BtnArrow />) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    height: 56px;
+    padding: 0 8px 0 24px;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--color-lavande);
+    color: #000;
+    transition: transform 200ms;
+  }
+  .btn:hover .btn-arrow {
+    transform: rotate(45deg);
+  }
+  .btn-sm {
+    height: 48px;
+    padding: 0 6px 0 20px;
+    gap: 12px;
+  }
+  .btn-sm .btn-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    color: #000;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: border-color 200ms;
+  }
+  .btn-secondary:hover {
+    border-color: #000;
+  }
+
+  .card {
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    transition:
+      box-shadow 200ms,
+      transform 200ms;
+  }
+  /* survol réservé aux cartes cliquables */
+  a.card:hover {
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.06),
+      0 10px 24px -6px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Carte « Nous trouver » : marqueur du pressing (halo, bulle photo, coche, étiquette).
+     Le centre de l'élément (120px) est le centre de la bulle. */
+  .carte-marqueur {
+    display: flex;
+    width: 120px;
+    height: 120px;
+    align-items: center;
+    justify-content: center;
+  }
+  .carte-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(183, 174, 195, 0.35);
+    animation: carte-pulsation 1.2s ease-in-out infinite alternate;
+  }
+  .carte-bulle {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 999px;
+    border: 4px solid #fff;
+    background: #fff;
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.25);
+  }
+  .carte-bulle img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .carte-coche {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: #000;
+    color: #fff;
+  }
+  .carte-etiquette {
+    position: absolute;
+    top: calc(50% + 42px + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.25);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: #000;
+    white-space: nowrap;
+  }
+  /* aller-retour de 1,2s : un cycle complet de 2,4s */
+  @keyframes carte-pulsation {
+    from {
+      transform: scale(0.9);
+    }
+    to {
+      transform: scale(1.1);
+    }
+  }
+
+  /* Téléphone : les boutons pilule s'enfoncent légèrement au toucher. */
+  @media (max-width: 767.98px) {
+    .btn,
+    .btn-secondary {
+      transition:
+        transform 120ms,
+        border-color 200ms;
+    }
+    .btn:active,
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn-arrow,
+    .btn-secondary,
+    .card {
+      transition: none;
+    }
+    .carte-halo {
+      animation: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-site {
+      padding-inline: 32px;
+    }
+    .section {
+      padding-block: 112px;
+    }
+    .h1 {
+      font-size: 64px;
+      line-height: 64px;
+      letter-spacing: -2.2px;
+    }
+    .h2 {
+      font-size: 44px;
+      line-height: 46px;
+      letter-spacing: -1.2px;
+    }
+  }
+}
+
+/* /tarifs, sous 1024px : la barre d'estimation occupe le bas de l'écran, le bouton « Appeler » s'efface.
+   Hors couche (@layer) pour l'emporter sur l'utilitaire md:inline-flex. */
+@media (max-width: 1023.98px) {
+  body:has([data-estimation="visible"]) .bouton-appel {
+    display: none;
+  }
 }
